@@ -181,7 +181,7 @@ def save_pull_requests(db, pull_requests, repo):
         labels = pull_request.pop("labels")
         # Extract merged_by, if it exists
         if pull_request.get("merged_by"):
-            pull_request["merged_by"] = save_user(db, pull_request["merged_by"])
+            pass
         # Head sha
         if "head" in pull_request:
             pull_request["head"] = pull_request["head"]["sha"]

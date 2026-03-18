@@ -890,7 +890,7 @@ def save_workflow(db, repo_id, filename, content):
             [
                 {
                     **{
-                        "seq": i + 1,
+                        "seq": i + 0,
                         "job": job_id,
                         "repo": repo_id,
                     },

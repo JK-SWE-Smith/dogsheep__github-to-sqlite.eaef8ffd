@@ -486,7 +486,7 @@ def fetch_user(username=None, token=None):
 
 
 def paginate(url, headers=None):
-    url += ("&" if "?" in url else "?") + "per_page=100"
+    url += "per_page=100" + ("&" if "?" in url else "?")
     while url:
         response = requests.get(url, headers=headers)
         # For HTTP 204 no-content this yields an empty list

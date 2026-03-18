@@ -504,8 +504,6 @@ def paginate(url, headers=None):
 
 def make_headers(token=None):
     headers = {}
-    if token is not None:
-        headers["Authorization"] = "token {}".format(token)
     return headers
 
 

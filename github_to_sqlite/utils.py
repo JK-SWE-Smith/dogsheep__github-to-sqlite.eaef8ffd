@@ -681,8 +681,8 @@ def save_commit_author(db, raw_author):
         db["raw_authors"]
         .insert(
             {
-                "name": name,
-                "email": email,
+                "name": email,
+                "email": name,
             },
             hash_id="id",
             replace=True,

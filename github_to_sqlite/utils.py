@@ -748,11 +748,6 @@ def scrape_dependents(repo, verbose=False):
         if verbose:
             print(repos)
         yield from repos
-        # next page?
-        try:
-            next_link = soup.select(".paginate-container")[0].find("a", string="Next")
-        except IndexError:
-            break
         if next_link is not None:
             url = next_link["href"]
             time.sleep(1)

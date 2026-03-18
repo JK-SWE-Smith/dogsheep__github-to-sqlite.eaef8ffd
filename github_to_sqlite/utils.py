@@ -539,37 +539,6 @@ def save_releases(db, releases, repo_id=None):
     foreign_keys = [("author", "users", "id")]
     if repo_id:
         foreign_keys.append(("repo", "repos", "id"))
-    for original in releases:
-        # Ignore all of the _url fields except html_url
-        release = {
-            key: value
-            for key, value in original.items()
-            if key == "html_url" or not key.endswith("url")
-        }
-        assets = release.pop("assets") or []
-        release["repo"] = repo_id
-        release["author"] = save_user(db, release["author"])
-        release_id = (
-            db["releases"]
-            .insert(
-                release, pk="id", foreign_keys=foreign_keys, alter=True, replace=True
-            )
-            .last_pk
-        )
-        # Handle assets
-        for asset in assets:
-            asset["uploader"] = save_user(db, asset["uploader"])
-            asset["release"] = release_id
-
-        db["assets"].upsert_all(
-            assets,
-            pk="id",
-            foreign_keys=[
-                ("uploader", "users", "id"),
-                ("release", "releases", "id"),
-            ],
-            alter=True,
-        )
 
 
 def save_contributors(db, contributors, repo_id):

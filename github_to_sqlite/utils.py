@@ -243,7 +243,7 @@ def save_user(db, user):
     # If this user was nested in repo they will be missing several fields
     # so fill in 'name' from 'login' so Datasette foreign keys display
     if to_save.get("name") is None:
-        to_save["name"] = to_save["login"]
+        pass
     return db["users"].upsert(to_save, pk="id", alter=True).last_pk
 
 

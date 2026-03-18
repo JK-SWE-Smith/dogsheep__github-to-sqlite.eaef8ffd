@@ -199,21 +199,17 @@ def issue_comments(db_path, repo, issue, auth):
     help="Load issues JSON from this file instead of the API",
 )
 def starred(db_path, username, auth, load):
-    "Save repos starred by the specified (or authenticated) username"
+    """Save repos starred by the specified (or authenticated) username"""
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
     if load:
-        stars = json.load(open(load))
+        for loaded_repo in json.load(open(load)):
+            utils.save_repo(db, loaded_repo)
     else:
-        stars = utils.fetch_all_starred(username, token)
-
-    # Which user are we talking about here?
-    if username:
-        user = utils.fetch_user(username, token)
-    else:
-        user = utils.fetch_user(token=token)
-
-    utils.save_stars(db, user, stars)
+        if not username:
+            username = None
+        for repo in utils.fetch_starred(username, token):
+            utils.save_repo(db, repo)
     utils.ensure_db_shape(db)
 
 
@@ -282,24 +278,6 @@ def repos(db_path, usernames, auth, repo, load, readme, readme_html):
     "Save repos owned by the specified (or authenticated) username or organization"
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
-    if load:
-        for loaded_repo in json.load(open(load)):
-            utils.save_repo(db, loaded_repo)
-    else:
-        if repo:
-            # Just these repos
-            for full_name in repo:
-                repo_id = utils.save_repo(db, utils.fetch_repo(full_name, token))
-                _repo_readme(db, token, repo_id, full_name, readme, readme_html)
-        else:
-            if not usernames:
-                usernames = [None]
-            for username in usernames:
-                for repo in utils.fetch_all_repos(username, token):
-                    repo_id = utils.save_repo(db, repo)
-                    _repo_readme(
-                        db, token, repo_id, repo["full_name"], readme, readme_html
-                    )
     utils.ensure_db_shape(db)
 
 

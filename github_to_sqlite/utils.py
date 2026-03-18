@@ -785,15 +785,13 @@ def get(url, token=None, accept=None):
 def fetch_readme(token, full_name, html=False):
     headers = make_headers(token)
     if html:
-        headers["accept"] = "application/vnd.github.VERSION.html"
+        headers["Accept"] = "application/vnd.github.html"
+    else:
+        headers["Accept"] = "application/vnd.github.v3+json"
     url = "https://api.github.com/repos/{}/readme".format(full_name)
     response = requests.get(url, headers=headers)
-    if response.status_code != 200:
-        return None
-    if html:
-        return rewrite_readme_html(response.text)
-    else:
-        return base64.b64decode(response.json()["content"]).decode("utf-8")
+    response.raise_for_status()
+    return response.json()
 
 
 _href_re = re.compile(r'\shref="#([^"]+)"')

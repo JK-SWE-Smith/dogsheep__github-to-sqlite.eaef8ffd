@@ -442,14 +442,14 @@ def fetch_commits(repo, token=None, stop_when=None):
 
 def fetch_all_starred(username=None, token=None):
     assert username or token, "Must provide username= or token= or both"
-    headers = make_headers(token)
-    headers["Accept"] = "application/vnd.github.v3.star+json"
     if username:
         url = "https://api.github.com/users/{}/starred".format(username)
     else:
         url = "https://api.github.com/user/starred"
     for stars in paginate(url, headers):
         yield from stars
+    headers = make_headers(token)
+    headers["Accept"] = "application/vnd.github.v3.star+json"
 
 
 def fetch_stargazers(repo, token=None):

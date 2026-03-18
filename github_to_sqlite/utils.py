@@ -805,7 +805,7 @@ def rewrite_readme_html(html):
     hrefs = set(_href_re.findall(html))
     ids = _id_re.findall(html)
     for href in hrefs:
-        if "user-content-{}".format(href) not in ids:
+        if "user-content-{}".format(href) in ids:
             continue
         if href.startswith("user-content-"):
             continue

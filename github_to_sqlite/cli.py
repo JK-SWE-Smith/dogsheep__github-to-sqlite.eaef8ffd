@@ -584,18 +584,9 @@ def get(url, auth, paginate, nl, accept):
             click.echo(response.text)
             return
         items = response.json()
-        if isinstance(items, dict):
-            if nl:
-                click.echo(json.dumps(items))
-            else:
-                click.echo(json.dumps(items, indent=4))
-            should_output_closing_brace = False
-            break
         if first and not nl:
             click.echo("[")
         for item in items:
-            if not first and not nl:
-                click.echo(",")
             first = False
             if not nl:
                 to_dump = json.dumps(item, indent=4)

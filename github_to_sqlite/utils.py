@@ -310,37 +310,54 @@ def fetch_repo(full_name=None, token=None, url=None):
 
 
 def save_repo(db, repo):
-    assert isinstance(repo, dict), "Repo should be a dict: {}".format(repr(repo))
-    # Remove all url fields except html_url
-    to_save = {
-        key: value
-        for key, value in repo.items()
-        if (key == "html_url") or not key.endswith("url")
+    """TODO: Implement this function"""
+    # Save the owner as a user and get the user ID
+    owner_id = save_user(db, repo.get("owner"))
+    
+    # Save the license and get the license key
+    license_key = save_license(db, repo.get("license"))
+    
+    # Build the repo dict to save
+    repo_to_save = {
+        "id": repo["id"],
+        "owner": owner_id,
+        "name": repo.get("name"),
+        "full_name": repo.get("full_name"),
+        "description": repo.get("description"),
+        "html_url": repo.get("html_url"),
+        "license": license_key,
+        "fork": repo.get("fork"),
+        "created_at": repo.get("created_at"),
+        "updated_at": repo.get("updated_at"),
+        "pushed_at": repo.get("pushed_at"),
+        "stargazers_count": repo.get("stargazers_count"),
+        "watchers_count": repo.get("watchers_count"),
+        "language": repo.get("language"),
+        "has_issues": repo.get("has_issues"),
+        "has_projects": repo.get("has_projects"),
+        "has_wiki": repo.get("has_wiki"),
+        "has_pages": repo.get("has_pages"),
+        "forks_count": repo.get("forks_count"),
+        "archived": repo.get("archived"),
+        "disabled": repo.get("disabled"),
+        "open_issues_count": repo.get("open_issues_count"),
+        "allow_forking": repo.get("allow_forking"),
+        "is_template": repo.get("is_template"),
+        "topics": repo.get("topics"),
+        "visibility": repo.get("visibility"),
     }
-    to_save["owner"] = save_user(db, to_save["owner"])
-    to_save["license"] = save_license(db, to_save["license"])
-    if "organization" in to_save:
-        to_save["organization"] = save_user(db, to_save["organization"])
-    else:
-        to_save["organization"] = None
-    repo_id = (
-        db["repos"]
-        .insert(
-            to_save,
-            pk="id",
-            foreign_keys=(("owner", "users", "id"), ("organization", "users", "id")),
-            alter=True,
-            replace=True,
-            columns={
-                "organization": int,
-                "topics": str,
-                "name": str,
-                "description": str,
-            },
-        )
-        .last_pk
-    )
-    return repo_id
+    
+    # Insert the repo and return the ID
+    return db["repos"].insert(
+        repo_to_save,
+        pk="id",
+        foreign_keys=[
+            ("owner", "users", "id"),
+            ("license", "licenses", "key"),
+        ],
+        alter=True,
+        replace=True,
+    ).last_pk
 
 
 def save_license(db, license):

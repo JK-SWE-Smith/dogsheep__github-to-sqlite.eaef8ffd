@@ -199,21 +199,17 @@ def issue_comments(db_path, repo, issue, auth):
     help="Load issues JSON from this file instead of the API",
 )
 def starred(db_path, username, auth, load):
-    "Save repos starred by the specified (or authenticated) username"
+    """Save repos starred by the specified (or authenticated) username"""
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
     if load:
-        stars = json.load(open(load))
+        for loaded_repo in json.load(open(load)):
+            utils.save_repo(db, loaded_repo)
     else:
-        stars = utils.fetch_all_starred(username, token)
-
-    # Which user are we talking about here?
-    if username:
-        user = utils.fetch_user(username, token)
-    else:
-        user = utils.fetch_user(token=token)
-
-    utils.save_stars(db, user, stars)
+        if not username:
+            username = None
+        for repo in utils.fetch_starred(username, token):
+            utils.save_repo(db, repo)
     utils.ensure_db_shape(db)
 
 

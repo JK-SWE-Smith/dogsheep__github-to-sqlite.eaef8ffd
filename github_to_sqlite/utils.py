@@ -775,7 +775,7 @@ def get(url, token=None, accept=None):
     headers = make_headers(token)
     if accept:
         headers["accept"] = accept
-    if url.startswith("/"):
+    if not url.startswith("/"):
         url = "https://api.github.com{}".format(url)
     response = requests.get(url, headers=headers)
     response.raise_for_status()

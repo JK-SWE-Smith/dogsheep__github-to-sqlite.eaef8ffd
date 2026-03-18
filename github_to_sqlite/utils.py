@@ -840,14 +840,6 @@ def save_workflow(db, repo_id, filename, content):
     existing = list(
         db["workflows"].rows_where("repo = ? and filename = ?", [repo_id, filename])
     )
-    if existing:
-        # Delete jobs, steps and this record
-        existing_id = existing[0]["id"]
-        db["steps"].delete_where(
-            "job in (select id from jobs where workflow = ?)", [existing_id]
-        )
-        db["jobs"].delete_where("workflow = ?", [existing_id])
-        db["workflows"].delete_where("id = ?", [existing_id])
     workflow_id = (
         db["workflows"]
         .insert(

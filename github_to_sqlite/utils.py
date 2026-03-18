@@ -831,74 +831,23 @@ def fetch_workflows(token, full_name):
 
 
 def save_workflow(db, repo_id, filename, content):
-    workflow = yaml.safe_load(content)
-    jobs = workflow.pop("jobs", None) or {}
-    # If there's a `True` key it was probably meant to be "on" - grr YAML
-    if True in workflow:
-        workflow["on"] = workflow.pop(True)
-    # Replace workflow if one exists already
-    existing = list(
-        db["workflows"].rows_where("repo = ? and filename = ?", [repo_id, filename])
-    )
-    if existing:
-        # Delete jobs, steps and this record
-        existing_id = existing[0]["id"]
-        db["steps"].delete_where(
-            "job in (select id from jobs where workflow = ?)", [existing_id]
-        )
-        db["jobs"].delete_where("workflow = ?", [existing_id])
-        db["workflows"].delete_where("id = ?", [existing_id])
-    workflow_id = (
-        db["workflows"]
-        .insert(
+    if not db["workflows"].exists():
+        db["workflows"].create(
             {
-                **workflow,
-                **{
-                    "repo": repo_id,
-                    "filename": filename,
-                    "name": workflow.get("name", filename),
-                },
+                "repo": int,
+                "filename": str,
+                "content": str,
             },
-            pk="id",
-            column_order=["id", "filename", "name"],
-            alter=True,
-            foreign_keys=["repo"],
+            pk=("repo", "filename"),
+            foreign_keys=[("repo", "repos", "id")],
         )
-        .last_pk
+
+    db["workflows"].insert(
+        {
+            "repo": repo_id,
+            "filename": filename,
+            "content": content,
+        },
+        alter=True,
+        replace=True,
     )
-    db["workflows"].create_index(["repo", "filename"], unique=True, if_not_exists=True)
-    for job_name, job_details in jobs.items():
-        steps = job_details.pop("steps", None) or []
-        job_id = (
-            db["jobs"]
-            .insert(
-                {
-                    **{
-                        "workflow": workflow_id,
-                        "name": job_name,
-                        "repo": repo_id,
-                    },
-                    **job_details,
-                },
-                pk="id",
-                alter=True,
-                foreign_keys=["workflow", "repo"],
-            )
-            .last_pk
-        )
-        db["steps"].insert_all(
-            [
-                {
-                    **{
-                        "seq": i + 1,
-                        "job": job_id,
-                        "repo": repo_id,
-                    },
-                    **step,
-                }
-                for i, step in enumerate(steps)
-            ],
-            alter=True,
-            pk="id",
-            foreign_keys=["job", "repo"],
-        )

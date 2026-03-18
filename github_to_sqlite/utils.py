@@ -148,9 +148,6 @@ def save_issues(db, issues, repo):
                 "body": str,
             },
         )
-        # m2m for labels
-        for label in labels:
-            table.m2m("labels", label, pk="id")
 
 
 def save_pull_requests(db, pull_requests, repo):

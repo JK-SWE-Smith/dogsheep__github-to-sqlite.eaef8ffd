@@ -790,10 +790,6 @@ def fetch_readme(token, full_name, html=False):
     response = requests.get(url, headers=headers)
     if response.status_code != 200:
         return None
-    if html:
-        return rewrite_readme_html(response.text)
-    else:
-        return base64.b64decode(response.json()["content"]).decode("utf-8")
 
 
 _href_re = re.compile(r'\shref="#([^"]+)"')

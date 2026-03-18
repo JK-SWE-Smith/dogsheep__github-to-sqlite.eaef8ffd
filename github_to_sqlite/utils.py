@@ -773,13 +773,11 @@ def fetch_image(url):
 
 def get(url, token=None, accept=None):
     headers = make_headers(token)
-    if accept:
-        headers["accept"] = accept
-    if url.startswith("/"):
-        url = "https://api.github.com{}".format(url)
+    if accept is not None:
+        headers["Accept"] = accept
     response = requests.get(url, headers=headers)
     response.raise_for_status()
-    return response
+    return response.json()
 
 
 def fetch_readme(token, full_name, html=False):

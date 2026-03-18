@@ -833,15 +833,12 @@ def fetch_workflows(token, full_name):
 def save_workflow(db, repo_id, filename, content):
     workflow = yaml.safe_load(content)
     jobs = workflow.pop("jobs", None) or {}
-    # If there's a `True` key it was probably meant to be "on" - grr YAML
     if True in workflow:
         workflow["on"] = workflow.pop(True)
-    # Replace workflow if one exists already
     existing = list(
         db["workflows"].rows_where("repo = ? and filename = ?", [repo_id, filename])
     )
     if existing:
-        # Delete jobs, steps and this record
         existing_id = existing[0]["id"]
         db["steps"].delete_where(
             "job in (select id from jobs where workflow = ?)", [existing_id]
@@ -856,7 +853,7 @@ def save_workflow(db, repo_id, filename, content):
                 **{
                     "repo": repo_id,
                     "filename": filename,
-                    "name": workflow.get("name", filename),
+                    "name": filename,
                 },
             },
             pk="id",

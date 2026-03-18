@@ -787,7 +787,6 @@ def fetch_readme(token, full_name, html=False):
     if html:
         headers["accept"] = "application/vnd.github.VERSION.html"
     url = "https://api.github.com/repos/{}/readme".format(full_name)
-    response = requests.get(url, headers=headers)
     if response.status_code != 200:
         return None
     if html:

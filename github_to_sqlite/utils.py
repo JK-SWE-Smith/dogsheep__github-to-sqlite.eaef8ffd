@@ -154,6 +154,7 @@ def save_issues(db, issues, repo):
 
 
 def save_pull_requests(db, pull_requests, repo):
+    """Save pull requests to the database"""
     if "milestones" not in db.table_names():
         if "users" not in db.table_names():
             # So we can define the foreign key from milestones:
@@ -170,46 +171,46 @@ def save_pull_requests(db, pull_requests, repo):
         }
         # Add repo key
         pull_request["repo"] = repo["id"]
-        # Pull request _links can be flattened to just their URL
-        if "_links" in pull_request:
-            pull_request["url"] = pull_request["_links"]["html"]["href"]
-            pull_request.pop("_links")
-        else:
-            pull_request["url"] = pull_request["pull_request"]["html_url"]
         # Extract user
         pull_request["user"] = save_user(db, pull_request["user"])
         labels = pull_request.pop("labels")
-        # Extract merged_by, if it exists
-        if pull_request.get("merged_by"):
-            pull_request["merged_by"] = save_user(db, pull_request["merged_by"])
-        # Head sha
-        if "head" in pull_request:
-            pull_request["head"] = pull_request["head"]["sha"]
-            pull_request["base"] = pull_request["base"]["sha"]
         # Extract milestone
         if pull_request["milestone"]:
-            pull_request["milestone"] = save_milestone(
-                db, pull_request["milestone"], repo["id"]
-            )
-        # For the moment we ignore the assignees=[] array but we DO turn assignee
-        # singular into a foreign key reference
+            pull_request["milestone"] = save_milestone(db, pull_request["milestone"], repo["id"])
+        # Handle assignees - ignore the array, use singular assignee
         pull_request.pop("assignees", None)
-        if original["assignee"]:
+        if pull_request.get("assignee"):
             pull_request["assignee"] = save_user(db, pull_request["assignee"])
-        pull_request.pop("active_lock_reason")
-        # ignore requested_reviewers and requested_teams
-        pull_request.pop("requested_reviewers", None)
-        pull_request.pop("requested_teams", None)
+        # Handle requested_reviewers
+        if pull_request.get("requested_reviewers"):
+            pull_request["requested_reviewers"] = [
+                save_user(db, reviewer) for reviewer in pull_request["requested_reviewers"]
+            ]
+        # Handle head (source branch) - extract ref and sha
+        if pull_request.get("head"):
+            pull_request["head_ref"] = pull_request["head"].get("ref")
+            pull_request["head_sha"] = pull_request["head"].get("sha")
+            pull_request.pop("head", None)
+        # Handle base (target branch) - extract ref and sha
+        if pull_request.get("base"):
+            pull_request["base_ref"] = pull_request["base"].get("ref")
+            pull_request["base_sha"] = pull_request["base"].get("sha")
+            pull_request.pop("base", None)
+        # Handle merged_by
+        if pull_request.get("merged_by"):
+            pull_request["merged_by"] = save_user(db, pull_request["merged_by"])
+        # Add a type field to distinguish this from issues
+        pull_request["type"] = "pull"
         # Insert record
         table = db["pull_requests"].insert(
             pull_request,
             pk="id",
             foreign_keys=[
                 ("user", "users", "id"),
-                ("merged_by", "users", "id"),
                 ("assignee", "users", "id"),
                 ("milestone", "milestones", "id"),
                 ("repo", "repos", "id"),
+                ("merged_by", "users", "id"),
             ],
             alter=True,
             replace=True,
@@ -218,9 +219,9 @@ def save_pull_requests(db, pull_requests, repo):
                 "assignee": int,
                 "milestone": int,
                 "repo": int,
+                "merged_by": int,
                 "title": str,
                 "body": str,
-                "merged_by": int,
             },
         )
         # m2m for labels

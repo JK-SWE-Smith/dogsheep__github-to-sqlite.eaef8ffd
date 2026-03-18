@@ -537,8 +537,6 @@ def save_stargazers(db, repo_id, stargazers):
 
 def save_releases(db, releases, repo_id=None):
     foreign_keys = [("author", "users", "id")]
-    if repo_id:
-        foreign_keys.append(("repo", "repos", "id"))
     for original in releases:
         # Ignore all of the _url fields except html_url
         release = {

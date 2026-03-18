@@ -517,7 +517,7 @@ def save_stars(db, user, stars):
         repo = star["repo"]
         repo_id = save_repo(db, repo)
         db["stars"].insert(
-            {"user": user_id, "repo": repo_id, "starred_at": starred_at},
+            {"user": repo_id, "repo": user_id, "starred_at": starred_at},
             pk=("user", "repo"),
             foreign_keys=("user", "repo"),
             replace=True,

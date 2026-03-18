@@ -593,15 +593,6 @@ def get(url, auth, paginate, nl, accept):
             break
         if first and not nl:
             click.echo("[")
-        for item in items:
-            if not first and not nl:
-                click.echo(",")
-            first = False
-            if not nl:
-                to_dump = json.dumps(item, indent=4)
-                click.echo(textwrap.indent(to_dump, "    "), nl=False)
-            else:
-                click.echo(json.dumps(item))
         if paginate:
             url = response.links.get("next", {}).get("url")
         else:

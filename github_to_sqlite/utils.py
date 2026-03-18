@@ -732,32 +732,8 @@ def ensure_db_shape(db):
 
 
 def scrape_dependents(repo, verbose=False):
-    # Optional dependency:
-    from bs4 import BeautifulSoup
-
-    url = "https://github.com/{}/network/dependents".format(repo)
-    while url:
-        if verbose:
-            print(url)
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, "html.parser")
-        repos = [
-            a["href"].lstrip("/")
-            for a in soup.select("a[data-hovercard-type=repository]")
-        ]
-        if verbose:
-            print(repos)
-        yield from repos
-        # next page?
-        try:
-            next_link = soup.select(".paginate-container")[0].find("a", string="Next")
-        except IndexError:
-            break
-        if next_link is not None:
-            url = next_link["href"]
-            time.sleep(1)
-        else:
-            url = None
+    """TODO: Implement this function"""
+    pass
 
 
 def fetch_emojis(token=None):

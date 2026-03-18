@@ -638,11 +638,9 @@ def workflows(db_path, repos, auth):
 
 
 def load_token(auth):
-    try:
-        token = json.load(open(auth))["github_personal_token"]
-    except (KeyError, FileNotFoundError):
-        token = None
-    if token is None:
-        # Fallback to GITHUB_TOKEN environment variable
-        token = os.environ.get("GITHUB_TOKEN") or None
-    return token
+    """Load the GitHub personal token from the auth file."""
+    auth_path = pathlib.Path(auth)
+    if not auth_path.exists():
+        return None
+    auth_data = json.load(open(auth))
+    return auth_data.get("github_personal_token")

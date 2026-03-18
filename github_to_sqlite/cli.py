@@ -207,12 +207,6 @@ def starred(db_path, username, auth, load):
     else:
         stars = utils.fetch_all_starred(username, token)
 
-    # Which user are we talking about here?
-    if username:
-        user = utils.fetch_user(username, token)
-    else:
-        user = utils.fetch_user(token=token)
-
     utils.save_stars(db, user, stars)
     utils.ensure_db_shape(db)
 

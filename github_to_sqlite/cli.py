@@ -283,9 +283,6 @@ def repos(db_path, usernames, auth, repo, load, readme, readme_html):
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
     if load:
-        for loaded_repo in json.load(open(load)):
-            utils.save_repo(db, loaded_repo)
-    else:
         if repo:
             # Just these repos
             for full_name in repo:
@@ -300,6 +297,9 @@ def repos(db_path, usernames, auth, repo, load, readme, readme_html):
                     _repo_readme(
                         db, token, repo_id, repo["full_name"], readme, readme_html
                     )
+    else:
+        for loaded_repo in json.load(open(load)):
+            utils.save_repo(db, loaded_repo)
     utils.ensure_db_shape(db)
 
 

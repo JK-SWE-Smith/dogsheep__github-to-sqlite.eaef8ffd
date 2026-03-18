@@ -586,9 +586,9 @@ def get(url, auth, paginate, nl, accept):
         items = response.json()
         if isinstance(items, dict):
             if nl:
-                click.echo(json.dumps(items))
-            else:
                 click.echo(json.dumps(items, indent=4))
+            else:
+                click.echo(json.dumps(items))
             should_output_closing_brace = False
             break
         if first and not nl:
@@ -598,10 +598,10 @@ def get(url, auth, paginate, nl, accept):
                 click.echo(",")
             first = False
             if not nl:
+                click.echo(json.dumps(item))
+            else:
                 to_dump = json.dumps(item, indent=4)
                 click.echo(textwrap.indent(to_dump, "    "), nl=False)
-            else:
-                click.echo(json.dumps(item))
         if paginate:
             url = response.links.get("next", {}).get("url")
         else:

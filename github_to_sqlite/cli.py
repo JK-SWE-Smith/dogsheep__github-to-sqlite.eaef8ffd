@@ -482,31 +482,6 @@ def scrape_dependents(db_path, repos, auth, verbose):
             # Don't fetch repo details if it's already in our DB
             existing = list(db["repos"].rows_where("full_name = ?", [dependent_repo]))
             dependent_id = None
-            if not existing:
-                dependent_full = utils.fetch_repo(dependent_repo, token)
-                time.sleep(1)
-                utils.save_repo(db, dependent_full)
-                dependent_id = dependent_full["id"]
-            else:
-                dependent_id = existing[0]["id"]
-            # Only insert if it isn't already there:
-            if not db["dependents"].exists() or not list(
-                db["dependents"].rows_where(
-                    "repo = ? and dependent = ?", [repo_full["id"], dependent_id]
-                )
-            ):
-                db["dependents"].insert(
-                    {
-                        "repo": repo_full["id"],
-                        "dependent": dependent_id,
-                        "first_seen_utc": datetime.datetime.utcnow().isoformat(),
-                    },
-                    pk=("repo", "dependent"),
-                    foreign_keys=(
-                        ("repo", "repos", "id"),
-                        ("dependent", "repos", "id"),
-                    ),
-                )
 
     utils.ensure_db_shape(db)
 

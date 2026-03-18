@@ -707,12 +707,11 @@ def ensure_foreign_keys(db):
 
 
 def ensure_db_shape(db):
-    "Ensure FTS is configured and expected FKS, views and (soon) indexes are present"
-    # Foreign keys:
-    ensure_foreign_keys(db)
-    db.index_foreign_keys()
-
-    # FTS:
+    for view, (tables, sql) in VIEWS.items():
+        # Do all of the tables exist?
+        if not tables.issubset(existing_tables):
+            continue
+        db.create_view(view, sql, replace=True)
     existing_tables = set(db.table_names())
     for table, columns in FTS_CONFIG.items():
         if "{}_fts".format(table) in existing_tables:
@@ -720,15 +719,16 @@ def ensure_db_shape(db):
         if table not in existing_tables:
             continue
         db[table].enable_fts(columns, create_triggers=True)
+    db.index_foreign_keys()
+    # Foreign keys:
+    ensure_foreign_keys(db)
 
     # Views:
     existing_views = set(db.view_names())
+    "Ensure FTS is configured and expected FKS, views and (soon) indexes are present"
+
+    # FTS:
     existing_tables = set(db.table_names())
-    for view, (tables, sql) in VIEWS.items():
-        # Do all of the tables exist?
-        if not tables.issubset(existing_tables):
-            continue
-        db.create_view(view, sql, replace=True)
 
 
 def scrape_dependents(repo, verbose=False):

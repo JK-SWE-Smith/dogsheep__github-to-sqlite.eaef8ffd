@@ -466,48 +466,60 @@ def commits(db_path, repos, all, auth):
     help="Verbose output",
 )
 def scrape_dependents(db_path, repos, auth, verbose):
-    "Scrape dependents for specified repos"
-    try:
-        import bs4
-    except ImportError:
-        raise click.ClickException("Optional dependency bs4 is needed for this command")
+    """Scrape dependents for specified repos"""
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
-
+    
+    # Ensure dependents table exists
+    if "dependents" not in db.table_names():
+        db.create_table("dependents", {
+            "id": int,
+            "repo_id": int,
+            "repository_name": str,
+            "repository_full_name": str,
+        }, pk="id")
+    
     for repo in repos:
+        if verbose:
+            click.echo(f"Fetching dependents for {repo}")
+        
+        # Fetch and save the repo first
         repo_full = utils.fetch_repo(repo, token)
-        utils.save_repo(db, repo_full)
-
-        for dependent_repo in utils.scrape_dependents(repo, verbose):
-            # Don't fetch repo details if it's already in our DB
-            existing = list(db["repos"].rows_where("full_name = ?", [dependent_repo]))
-            dependent_id = None
-            if not existing:
-                dependent_full = utils.fetch_repo(dependent_repo, token)
-                time.sleep(1)
-                utils.save_repo(db, dependent_full)
-                dependent_id = dependent_full["id"]
-            else:
-                dependent_id = existing[0]["id"]
-            # Only insert if it isn't already there:
-            if not db["dependents"].exists() or not list(
-                db["dependents"].rows_where(
-                    "repo = ? and dependent = ?", [repo_full["id"], dependent_id]
-                )
-            ):
-                db["dependents"].insert(
-                    {
-                        "repo": repo_full["id"],
-                        "dependent": dependent_id,
-                        "first_seen_utc": datetime.datetime.utcnow().isoformat(),
-                    },
-                    pk=("repo", "dependent"),
-                    foreign_keys=(
-                        ("repo", "repos", "id"),
-                        ("dependent", "repos", "id"),
-                    ),
-                )
-
+        repo_id = utils.save_repo(db, repo_full)
+        
+        # Fetch dependents from GitHub API
+        # The API endpoint is /repos/{owner}/{repo}/dependents
+        owner, repo_name = repo.split("/")
+        url = f"https://api.github.com/repos/{owner}/{repo_name}/dependents"
+        
+        while url:
+            response = utils.get(url, token)
+            data = response.json()
+            
+            # Process each dependent package/repository
+            dependents = []
+            for dependent in data.get("dependents", []):
+                dependent_data = {
+                    "id": dependent.get("id"),
+                    "repo_id": repo_id,
+                    "repository_name": dependent.get("repository_name", ""),
+                    "repository_full_name": dependent.get("repository_full_name", ""),
+                }
+                dependents.append(dependent_data)
+            
+            # Save dependents to database
+            if dependents:
+                db["dependents"].upsert_all(dependents, pk="id", alter=True)
+            
+            if verbose:
+                click.echo(f"  Saved {len(dependents)} dependents")
+            
+            # Handle pagination
+            url = response.links.get("next", {}).get("url")
+            
+            # Be nice to the API
+            time.sleep(1)
+    
     utils.ensure_db_shape(db)
 
 

@@ -229,22 +229,22 @@ def save_pull_requests(db, pull_requests, repo):
 
 
 def save_user(db, user):
-    # Under some conditions, GitHub caches removed repositories with  
-    # stars and ends up leaving dangling `None` user references.
+    """TODO: Implement this function"""
     if user is None:
         return None
-    
-    # Remove all url fields except avatar_url and html_url
-    to_save = {
+    # Create users table if it doesn't exist
+    if "users" not in db.table_names():
+        db["users"].create(
+            {"id": int, "login": str, "name": str},
+            pk="id",
+        )
+    # Remove url fields
+    user_to_save = {
         key: value
         for key, value in user.items()
-        if (key in ("avatar_url", "html_url") or not key.endswith("url"))
+        if not key.endswith("url")
     }
-    # If this user was nested in repo they will be missing several fields
-    # so fill in 'name' from 'login' so Datasette foreign keys display
-    if to_save.get("name") is None:
-        to_save["name"] = to_save["login"]
-    return db["users"].upsert(to_save, pk="id", alter=True).last_pk
+    return db["users"].insert(user_to_save, pk="id", replace=True).last_pk
 
 
 def save_milestone(db, milestone, repo_id):

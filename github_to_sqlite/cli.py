@@ -29,7 +29,7 @@ def auth(auth):
     click.echo("Create a GitHub personal user token and paste it here:")
     click.echo()
     personal_token = click.prompt("Personal token")
-    if pathlib.Path(auth).exists():
+    if not pathlib.Path(auth).exists():
         auth_data = json.load(open(auth))
     else:
         auth_data = {}

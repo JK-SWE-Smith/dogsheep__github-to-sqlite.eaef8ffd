@@ -248,23 +248,47 @@ def save_user(db, user):
 
 
 def save_milestone(db, milestone, repo_id):
-    milestone = dict(milestone)
-    milestone["creator"] = save_user(db, milestone["creator"])
-    milestone["repo"] = repo_id
-    milestone.pop("labels_url", None)
-    milestone.pop("url", None)
-    return (
+    """TODO: Implement this function"""
+    if milestone is None:
+        return None
+    
+    # Remove all url fields
+    to_save = {
+        key: value
+        for key, value in milestone.items()
+        if not key.endswith("url")
+    }
+    
+    # Save the creator (user) and get their ID
+    if to_save.get("creator"):
+        to_save["creator"] = save_user(db, to_save["creator"])
+    
+    # Add the repo_id
+    to_save["repo"] = repo_id
+    
+    # Insert the milestone into the database
+    last_pk = (
         db["milestones"]
         .insert(
-            milestone,
+            to_save,
             pk="id",
-            foreign_keys=[("creator", "users", "id"), ("repo", "repos", "id")],
+            foreign_keys=[
+                ("creator", "users", "id"),
+                ("repo", "repos", "id"),
+            ],
             alter=True,
             replace=True,
-            columns={"creator": int, "repo": int},
+            columns={
+                "creator": int,
+                "repo": int,
+                "title": str,
+                "description": str,
+            },
         )
         .last_pk
     )
+    
+    return last_pk
 
 
 def save_issue_comment(db, comment):

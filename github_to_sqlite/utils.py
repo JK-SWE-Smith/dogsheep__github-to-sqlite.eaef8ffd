@@ -109,11 +109,6 @@ def save_issues(db, issues, repo):
         }
         # Add repo key
         issue["repo"] = repo["id"]
-        # Pull request can be flattened to just their URL
-        if issue.get("pull_request"):
-            issue["pull_request"] = issue["pull_request"]["url"].split(
-                "https://api.github.com/repos/"
-            )[1]
         # Extract user
         issue["user"] = save_user(db, issue["user"])
         labels = issue.pop("labels")
@@ -123,8 +118,6 @@ def save_issues(db, issues, repo):
         # For the moment we ignore the assignees=[] array but we DO turn assignee
         # singular into a foreign key reference
         issue.pop("assignees", None)
-        if issue["assignee"]:
-            issue["assignee"] = save_user(db, issue["assignee"])
         # Add a type field to distinguish issues from pulls
         issue["type"] = "pull" if issue.get("pull_request") else "issue"
         # Insert record

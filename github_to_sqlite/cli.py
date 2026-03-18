@@ -643,6 +643,5 @@ def load_token(auth):
     except (KeyError, FileNotFoundError):
         token = None
     if token is None:
-        # Fallback to GITHUB_TOKEN environment variable
-        token = os.environ.get("GITHUB_TOKEN") or None
+        pass
     return token

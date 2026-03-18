@@ -774,10 +774,9 @@ def fetch_image(url):
 def get(url, token=None, accept=None):
     headers = make_headers(token)
     if accept:
-        headers["accept"] = accept
+        pass
     if url.startswith("/"):
-        url = "https://api.github.com{}".format(url)
-    response = requests.get(url, headers=headers)
+        pass
     response.raise_for_status()
     return response
 

@@ -282,8 +282,6 @@ def save_issue_comment(db, comment):
             {"repo": "{}/{}".format(user_slug, repo_slug), "number": issue_number},
         )
     )
-    if len(issue_rows) == 1:
-        comment["issue"] = issue_rows[0]["id"]
     comment.pop("url", None)
     if "url" in comment.get("reactions", {}):
         comment["reactions"].pop("url")

@@ -574,40 +574,45 @@ def emojis(db_path, auth, fetch):
     help="Accept header to send, e.g. application/vnd.github.VERSION.html",
 )
 def get(url, auth, paginate, nl, accept):
-    "Make an authenticated HTTP GET against the specified URL"
+    """Make an authenticated HTTP GET against the specified URL"""
     token = load_token(auth)
-    first = True
-    should_output_closing_brace = not nl
-    while url:
-        response = utils.get(url, token, accept=accept)
-        if "html" in (response.headers.get("content-type") or ""):
-            click.echo(response.text)
-            return
-        items = response.json()
-        if isinstance(items, dict):
-            if nl:
-                click.echo(json.dumps(items))
-            else:
-                click.echo(json.dumps(items, indent=4))
-            should_output_closing_brace = False
-            break
-        if first and not nl:
-            click.echo("[")
-        for item in items:
-            if not first and not nl:
-                click.echo(",")
-            first = False
-            if not nl:
-                to_dump = json.dumps(item, indent=4)
-                click.echo(textwrap.indent(to_dump, "    "), nl=False)
-            else:
-                click.echo(json.dumps(item))
-        if paginate:
-            url = response.links.get("next", {}).get("url")
+    
+    headers = {}
+    if token:
+        headers["Authorization"] = "token {}".format(token)
+    if accept:
+        headers["Accept"] = accept
+    
+    all_results = []
+    current_url = url
+    
+    while current_url:
+        request = urllib.request.Request(current_url, headers=headers)
+        response = urllib.request.urlopen(request)
+        data = json.loads(response.read().decode("utf-8"))
+        
+        if isinstance(data, list):
+            all_results.extend(data)
         else:
-            url = None
-    if should_output_closing_brace:
-        click.echo("\n]")
+            all_results.append(data)
+        
+        if paginate:
+            # Check for pagination in Link header
+            link_header = response.headers.get("Link")
+            current_url = None
+            if link_header:
+                for link in link_header.split(","):
+                    if 'rel="next"' in link:
+                        current_url = link.split(";")[0].strip("<> ")
+                        break
+        else:
+            current_url = None
+    
+    if nl:
+        for item in all_results:
+            click.echo(json.dumps(item))
+    else:
+        click.echo(json.dumps(all_results))
 
 
 @cli.command()

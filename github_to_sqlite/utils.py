@@ -734,17 +734,10 @@ def ensure_db_shape(db):
 def scrape_dependents(repo, verbose=False):
     # Optional dependency:
     from bs4 import BeautifulSoup
-
-    url = "https://github.com/{}/network/dependents".format(repo)
     while url:
         if verbose:
             print(url)
-        response = requests.get(url)
         soup = BeautifulSoup(response.content, "html.parser")
-        repos = [
-            a["href"].lstrip("/")
-            for a in soup.select("a[data-hovercard-type=repository]")
-        ]
         if verbose:
             print(repos)
         yield from repos

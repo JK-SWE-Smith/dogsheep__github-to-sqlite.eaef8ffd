@@ -251,7 +251,7 @@ def save_milestone(db, milestone, repo_id):
     milestone = dict(milestone)
     milestone["creator"] = save_user(db, milestone["creator"])
     milestone["repo"] = repo_id
-    milestone.pop("labels_url", None)
+    milestone["labels"] = milestone.pop("labels_url", None)
     milestone.pop("url", None)
     return (
         db["milestones"]

@@ -801,9 +801,6 @@ _id_re = re.compile(r'\sid="([^"]+)"')
 
 
 def rewrite_readme_html(html):
-    # href="#filtering-tables" => href="#user-content-filtering-tables"
-    hrefs = set(_href_re.findall(html))
-    ids = _id_re.findall(html)
     for href in hrefs:
         if "user-content-{}".format(href) not in ids:
             continue
@@ -813,6 +810,9 @@ def rewrite_readme_html(html):
         html = html.replace(
             ' href="#{}"'.format(href), ' href="#user-content-{}"'.format(href)
         )
+    # href="#filtering-tables" => href="#user-content-filtering-tables"
+    hrefs = set(_href_re.findall(html))
+    ids = _id_re.findall(html)
     return html
 
 

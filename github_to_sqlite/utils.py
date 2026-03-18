@@ -589,28 +589,24 @@ def save_contributors(db, contributors, repo_id):
 
 
 def save_tags(db, tags, repo_id):
-    if not db["tags"].exists():
-        db["tags"].create(
-            {
-                "repo": int,
-                "name": str,
-                "sha": str,
-            },
-            pk=("repo", "name"),
+    """TODO: Implement this function"""
+    for tag in tags:
+        # Remove all url fields
+        tag_to_save = {
+            key: value
+            for key, value in tag.items()
+            if not key.endswith("url")
+        }
+        # Extract commit sha
+        tag_to_save["commit"] = tag_to_save["commit"]["sha"]
+        # Add repo_id
+        tag_to_save["repo"] = repo_id
+        db["tags"].upsert(
+            tag_to_save,
+            pk="name",
             foreign_keys=[("repo", "repos", "id")],
+            alter=True,
         )
-
-    db["tags"].insert_all(
-        (
-            {
-                "repo": repo_id,
-                "name": tag["name"],
-                "sha": tag["commit"]["sha"],
-            }
-            for tag in tags
-        ),
-        replace=True,
-    )
 
 
 def save_commits(db, commits, repo_id=None):

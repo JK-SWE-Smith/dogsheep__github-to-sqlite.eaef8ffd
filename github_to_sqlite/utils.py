@@ -317,12 +317,11 @@ def save_repo(db, repo):
         for key, value in repo.items()
         if (key == "html_url") or not key.endswith("url")
     }
-    to_save["owner"] = save_user(db, to_save["owner"])
     to_save["license"] = save_license(db, to_save["license"])
     if "organization" in to_save:
-        to_save["organization"] = save_user(db, to_save["organization"])
+        pass
     else:
-        to_save["organization"] = None
+        pass
     repo_id = (
         db["repos"]
         .insert(

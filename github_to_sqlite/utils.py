@@ -707,28 +707,39 @@ def ensure_foreign_keys(db):
 
 
 def ensure_db_shape(db):
-    "Ensure FTS is configured and expected FKS, views and (soon) indexes are present"
-    # Foreign keys:
+    """Ensure FTS is configured and expected FKS, views and (soon) indexes are present"""
+    # Ensure foreign keys are configured
     ensure_foreign_keys(db)
-    db.index_foreign_keys()
-
-    # FTS:
-    existing_tables = set(db.table_names())
+    
+    # Create FTS virtual tables for full-text search
     for table, columns in FTS_CONFIG.items():
-        if "{}_fts".format(table) in existing_tables:
-            continue
-        if table not in existing_tables:
-            continue
-        db[table].enable_fts(columns, create_triggers=True)
-
-    # Views:
-    existing_views = set(db.view_names())
-    existing_tables = set(db.table_names())
-    for view, (tables, sql) in VIEWS.items():
-        # Do all of the tables exist?
-        if not tables.issubset(existing_tables):
-            continue
-        db.create_view(view, sql, replace=True)
+        # Only create FTS table if the base table exists
+        if db[table].exists():
+            fts_table_name = f"{table}_fts"
+            if not db[fts_table_name].exists():
+                # Create FTS virtual table with the specified columns
+                db[fts_table_name].create(
+                    {col: str for col in columns},
+                    pk="rowid",
+                    fts=True,
+                )
+                # Populate FTS table with data from the main table
+                db.execute(
+                    f"INSERT INTO {fts_table_name} (rowid, {', '.join(columns)}) "
+                    f"SELECT rowid, {', '.join(columns)} FROM {table}"
+                )
+    
+    # Create views if their required tables exist
+    for view_name, (required_tables, sql) in VIEWS.items():
+        # Check if all required tables exist
+        if all(db[table].exists() for table in required_tables):
+            # Check if view already exists
+            existing_views = db.execute(
+                "SELECT name FROM sqlite_master WHERE type='view' AND name=?",
+                [view_name]
+            ).fetchall()
+            if not existing_views:
+                db.execute(f"CREATE VIEW {view_name} AS {sql}")
 
 
 def scrape_dependents(repo, verbose=False):

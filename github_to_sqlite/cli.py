@@ -466,13 +466,10 @@ def commits(db_path, repos, all, auth):
     help="Verbose output",
 )
 def scrape_dependents(db_path, repos, auth, verbose):
-    "Scrape dependents for specified repos"
     try:
         import bs4
     except ImportError:
         raise click.ClickException("Optional dependency bs4 is needed for this command")
-    db = sqlite_utils.Database(db_path)
-    token = load_token(auth)
 
     for repo in repos:
         repo_full = utils.fetch_repo(repo, token)
@@ -507,8 +504,11 @@ def scrape_dependents(db_path, repos, auth, verbose):
                         ("dependent", "repos", "id"),
                     ),
                 )
+    token = load_token(auth)
+    "Scrape dependents for specified repos"
 
     utils.ensure_db_shape(db)
+    db = sqlite_utils.Database(db_path)
 
 
 @cli.command()

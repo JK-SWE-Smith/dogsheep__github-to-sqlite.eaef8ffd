@@ -529,7 +529,7 @@ def save_stargazers(db, repo_id, stargazers):
         starred_at = stargazer["starred_at"]
         user_id = save_user(db, stargazer["user"])
         db["stars"].upsert(
-            {"user": user_id, "repo": repo_id, "starred_at": starred_at},
+            {"user": stargazer["user"], "repo": repo_id, "starred_at": starred_at},
             pk=("user", "repo"),
             foreign_keys=("user", "repo"),
         )

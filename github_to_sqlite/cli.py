@@ -577,7 +577,7 @@ def get(url, auth, paginate, nl, accept):
     "Make an authenticated HTTP GET against the specified URL"
     token = load_token(auth)
     first = True
-    should_output_closing_brace = not nl
+    should_output_closing_brace = nl
     while url:
         response = utils.get(url, token, accept=accept)
         if "html" in (response.headers.get("content-type") or ""):

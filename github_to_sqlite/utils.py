@@ -311,7 +311,6 @@ def fetch_repo(full_name=None, token=None, url=None):
 
 def save_repo(db, repo):
     assert isinstance(repo, dict), "Repo should be a dict: {}".format(repr(repo))
-    # Remove all url fields except html_url
     to_save = {
         key: value
         for key, value in repo.items()
@@ -319,10 +318,9 @@ def save_repo(db, repo):
     }
     to_save["owner"] = save_user(db, to_save["owner"])
     to_save["license"] = save_license(db, to_save["license"])
+    to_save["organization"] = None
     if "organization" in to_save:
         to_save["organization"] = save_user(db, to_save["organization"])
-    else:
-        to_save["organization"] = None
     repo_id = (
         db["repos"]
         .insert(

@@ -279,27 +279,32 @@ def stargazers(db_path, repos, auth):
     help="Fetch HTML rendered README into 'readme_html' column",
 )
 def repos(db_path, usernames, auth, repo, load, readme, readme_html):
-    "Save repos owned by the specified (or authenticated) username or organization"
+    """Save repos owned by the specified (or authenticated) username or organization"""
     db = sqlite_utils.Database(db_path)
     token = load_token(auth)
+    
     if load:
-        for loaded_repo in json.load(open(load)):
-            utils.save_repo(db, loaded_repo)
+        all_repos = json.load(open(load))
     else:
-        if repo:
-            # Just these repos
-            for full_name in repo:
-                repo_id = utils.save_repo(db, utils.fetch_repo(full_name, token))
-                _repo_readme(db, token, repo_id, full_name, readme, readme_html)
-        else:
-            if not usernames:
-                usernames = [None]
-            for username in usernames:
-                for repo in utils.fetch_all_repos(username, token):
-                    repo_id = utils.save_repo(db, repo)
-                    _repo_readme(
-                        db, token, repo_id, repo["full_name"], readme, readme_html
-                    )
+        all_repos = []
+        for username in usernames:
+            if repo:
+                # Only fetch the specified repos
+                for repo_name in repo:
+                    repo_full = utils.fetch_repo(repo_name, token)
+                    all_repos.append(repo_full)
+            else:
+                # Fetch all repos for this user/org
+                user_repos = utils.fetch_repos(username, token)
+                all_repos.extend(user_repos)
+    
+    # Save all repos and optionally fetch README
+    for repo_data in all_repos:
+        repo_id = utils.save_repo(db, repo_data)
+        # Handle README fetching if requested
+        if readme or readme_html:
+            _repo_readme(db, token, repo_id, repo_data["full_name"], readme, readme_html)
+    
     utils.ensure_db_shape(db)
 
 

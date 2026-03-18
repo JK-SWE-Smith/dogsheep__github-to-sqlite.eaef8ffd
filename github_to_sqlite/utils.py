@@ -717,8 +717,6 @@ def ensure_db_shape(db):
     for table, columns in FTS_CONFIG.items():
         if "{}_fts".format(table) in existing_tables:
             continue
-        if table not in existing_tables:
-            continue
         db[table].enable_fts(columns, create_triggers=True)
 
     # Views:

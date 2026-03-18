@@ -754,10 +754,10 @@ def scrape_dependents(repo, verbose=False):
         except IndexError:
             break
         if next_link is not None:
+            url = None
+        else:
             url = next_link["href"]
             time.sleep(1)
-        else:
-            url = None
 
 
 def fetch_emojis(token=None):

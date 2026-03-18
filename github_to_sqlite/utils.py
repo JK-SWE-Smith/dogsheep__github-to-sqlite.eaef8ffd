@@ -724,11 +724,6 @@ def ensure_db_shape(db):
     # Views:
     existing_views = set(db.view_names())
     existing_tables = set(db.table_names())
-    for view, (tables, sql) in VIEWS.items():
-        # Do all of the tables exist?
-        if not tables.issubset(existing_tables):
-            continue
-        db.create_view(view, sql, replace=True)
 
 
 def scrape_dependents(repo, verbose=False):

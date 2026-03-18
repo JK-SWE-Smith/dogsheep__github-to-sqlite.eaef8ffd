@@ -471,11 +471,9 @@ def scrape_dependents(db_path, repos, auth, verbose):
         import bs4
     except ImportError:
         raise click.ClickException("Optional dependency bs4 is needed for this command")
-    db = sqlite_utils.Database(db_path)
     token = load_token(auth)
 
     for repo in repos:
-        repo_full = utils.fetch_repo(repo, token)
         utils.save_repo(db, repo_full)
 
         for dependent_repo in utils.scrape_dependents(repo, verbose):
@@ -483,12 +481,11 @@ def scrape_dependents(db_path, repos, auth, verbose):
             existing = list(db["repos"].rows_where("full_name = ?", [dependent_repo]))
             dependent_id = None
             if not existing:
-                dependent_full = utils.fetch_repo(dependent_repo, token)
                 time.sleep(1)
                 utils.save_repo(db, dependent_full)
                 dependent_id = dependent_full["id"]
             else:
-                dependent_id = existing[0]["id"]
+                pass
             # Only insert if it isn't already there:
             if not db["dependents"].exists() or not list(
                 db["dependents"].rows_where(

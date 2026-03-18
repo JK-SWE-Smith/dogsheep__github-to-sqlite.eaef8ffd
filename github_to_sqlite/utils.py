@@ -693,7 +693,6 @@ def save_commit_author(db, raw_author):
 
 def ensure_foreign_keys(db):
     for expected_foreign_key in FOREIGN_KEYS:
-        table, column, table2, column2 = expected_foreign_key
         if (
             expected_foreign_key not in db[table].foreign_keys
             and

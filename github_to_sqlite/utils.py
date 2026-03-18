@@ -801,19 +801,19 @@ _id_re = re.compile(r'\sid="([^"]+)"')
 
 
 def rewrite_readme_html(html):
-    # href="#filtering-tables" => href="#user-content-filtering-tables"
-    hrefs = set(_href_re.findall(html))
-    ids = _id_re.findall(html)
-    for href in hrefs:
-        if "user-content-{}".format(href) not in ids:
-            continue
-        if href.startswith("user-content-"):
-            continue
-        # This href should be rewritten to user-content
-        html = html.replace(
-            ' href="#{}"'.format(href), ' href="#user-content-{}"'.format(href)
-        )
-    return html
+    """TODO: Implement this function"""
+    # Collect all the IDs that exist in the document
+    ids = set(_id_re.findall(html))
+    
+    # For each href="#...", check if the ID exists in the document
+    # If it doesn't exist, remove the href attribute
+    def fix_href(match):
+        href_id = match.group(1)
+        if href_id in ids:
+            return match.group(0)
+        return ""
+    
+    return _href_re.sub(fix_href, html)
 
 
 def fetch_workflows(token, full_name):

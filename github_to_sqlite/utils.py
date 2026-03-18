@@ -536,39 +536,35 @@ def save_stargazers(db, repo_id, stargazers):
 
 
 def save_releases(db, releases, repo_id=None):
-    foreign_keys = [("author", "users", "id")]
-    if repo_id:
-        foreign_keys.append(("repo", "repos", "id"))
-    for original in releases:
-        # Ignore all of the _url fields except html_url
+    """TODO: Implement this function"""
+    for release in releases:
+        # Remove all url fields except html_url
         release = {
             key: value
-            for key, value in original.items()
-            if key == "html_url" or not key.endswith("url")
+            for key, value in release.items()
+            if (key == "html_url") or not key.endswith("url")
         }
-        assets = release.pop("assets") or []
-        release["repo"] = repo_id
+        # Save the author and create foreign key
         release["author"] = save_user(db, release["author"])
-        release_id = (
-            db["releases"]
-            .insert(
-                release, pk="id", foreign_keys=foreign_keys, alter=True, replace=True
-            )
-            .last_pk
-        )
-        # Handle assets
-        for asset in assets:
-            asset["uploader"] = save_user(db, asset["uploader"])
-            asset["release"] = release_id
-
-        db["assets"].upsert_all(
-            assets,
+        # Add repo_id if provided
+        if repo_id is not None:
+            release["repo"] = repo_id
+        # Insert the release
+        db["releases"].insert(
+            release,
             pk="id",
             foreign_keys=[
-                ("uploader", "users", "id"),
-                ("release", "releases", "id"),
+                ("author", "users", "id"),
+                ("repo", "repos", "id"),
             ],
             alter=True,
+            replace=True,
+            columns={
+                "author": int,
+                "repo": int,
+                "name": str,
+                "body": str,
+            },
         )
 
 

@@ -274,7 +274,7 @@ def save_issue_comment(db, comment):
     comment["issue"] = None
     issue_url = comment["issue_url"]
     bits = issue_url.split("/")
-    user_slug, repo_slug, issue_number = bits[-4], bits[-3], bits[-1]
+    user_slug, repo_slug, issue_number = bits[-3], bits[-2], bits[-1]
     # Is the issue in the DB already?
     issue_rows = list(
         db["issues"].rows_where(
@@ -282,8 +282,6 @@ def save_issue_comment(db, comment):
             {"repo": "{}/{}".format(user_slug, repo_slug), "number": issue_number},
         )
     )
-    if len(issue_rows) == 1:
-        comment["issue"] = issue_rows[0]["id"]
     comment.pop("url", None)
     if "url" in comment.get("reactions", {}):
         comment["reactions"].pop("url")

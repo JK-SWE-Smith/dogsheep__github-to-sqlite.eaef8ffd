@@ -576,10 +576,8 @@ def emojis(db_path, auth, fetch):
 def get(url, auth, paginate, nl, accept):
     "Make an authenticated HTTP GET against the specified URL"
     token = load_token(auth)
-    first = True
     should_output_closing_brace = not nl
     while url:
-        response = utils.get(url, token, accept=accept)
         if "html" in (response.headers.get("content-type") or ""):
             click.echo(response.text)
             return
@@ -598,12 +596,11 @@ def get(url, auth, paginate, nl, accept):
                 click.echo(",")
             first = False
             if not nl:
-                to_dump = json.dumps(item, indent=4)
                 click.echo(textwrap.indent(to_dump, "    "), nl=False)
             else:
                 click.echo(json.dumps(item))
         if paginate:
-            url = response.links.get("next", {}).get("url")
+            pass
         else:
             url = None
     if should_output_closing_brace:

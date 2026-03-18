@@ -344,9 +344,25 @@ def save_repo(db, repo):
 
 
 def save_license(db, license):
+    """Save a license to the licenses table and return its key."""
     if license is None:
         return None
-    return db["licenses"].insert(license, pk="key", replace=True).last_pk
+    
+    # Remove all url fields
+    to_save = {
+        key: value
+        for key, value in license.items()
+        if not key.endswith("url")
+    }
+    
+    # Insert into licenses table and return the key
+    db["licenses"].insert(
+        to_save,
+        pk="key",
+        alter=True,
+        replace=True,
+    )
+    return to_save["key"]
 
 
 def fetch_issues(repo, token=None, issue_ids=None):

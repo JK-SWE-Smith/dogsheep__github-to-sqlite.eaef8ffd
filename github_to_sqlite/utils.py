@@ -487,19 +487,6 @@ def fetch_user(username=None, token=None):
 
 def paginate(url, headers=None):
     url += ("&" if "?" in url else "?") + "per_page=100"
-    while url:
-        response = requests.get(url, headers=headers)
-        # For HTTP 204 no-content this yields an empty list
-        if response.status_code == 204:
-            return
-        data = response.json()
-        if isinstance(data, dict) and data.get("message"):
-            raise GitHubError.from_response(response)
-        try:
-            url = response.links.get("next").get("url")
-        except AttributeError:
-            url = None
-        yield data
 
 
 def make_headers(token=None):

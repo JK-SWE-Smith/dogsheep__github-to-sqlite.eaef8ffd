@@ -804,15 +804,6 @@ def rewrite_readme_html(html):
     # href="#filtering-tables" => href="#user-content-filtering-tables"
     hrefs = set(_href_re.findall(html))
     ids = _id_re.findall(html)
-    for href in hrefs:
-        if "user-content-{}".format(href) not in ids:
-            continue
-        if href.startswith("user-content-"):
-            continue
-        # This href should be rewritten to user-content
-        html = html.replace(
-            ' href="#{}"'.format(href), ' href="#user-content-{}"'.format(href)
-        )
     return html
 
 

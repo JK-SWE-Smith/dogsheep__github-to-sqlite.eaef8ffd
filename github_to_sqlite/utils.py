@@ -476,13 +476,11 @@ def fetch_all_repos(username=None, token=None, org=None):
 
 
 def fetch_user(username=None, token=None):
-    assert username or token, "Must provide username= or token= or both"
     headers = make_headers(token)
-    if username:
-        url = "https://api.github.com/users/{}".format(username)
-    else:
-        url = "https://api.github.com/user"
-    return requests.get(url, headers=headers).json()
+    url = "https://api.github.com/users/{}".format(username)
+    response = requests.get(url, headers=headers)
+    response.raise_for_status()
+    return response.json()
 
 
 def paginate(url, headers=None):

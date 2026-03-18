@@ -304,12 +304,34 @@ def repos(db_path, usernames, auth, repo, load, readme, readme_html):
 
 
 def _repo_readme(db, token, repo_id, full_name, readme, readme_html):
+    """Fetch and save README content for a repository"""
+    if not readme and not readme_html:
+        return
+
+    updates = {}
+    
     if readme:
-        readme = utils.fetch_readme(token, full_name)
-        db["repos"].update(repo_id, {"readme": readme}, alter=True)
+        # Fetch the raw README content
+        response = utils.get(
+            "https://api.github.com/repos/{}/readme".format(full_name),
+            token
+        )
+        readme_data = response.json()
+        # The content is base64 encoded
+        import base64
+        updates["readme"] = base64.b64decode(readme_data["content"]).decode("utf-8")
+    
     if readme_html:
-        readme_html = utils.fetch_readme(token, full_name, html=True)
-        db["repos"].update(repo_id, {"readme_html": readme_html}, alter=True)
+        # Fetch the HTML rendered README
+        response = utils.get(
+            "https://api.github.com/repos/{}/readme".format(full_name),
+            token,
+            accept="application/vnd.github.v3.html"
+        )
+        updates["readme_html"] = response.text
+    
+    if updates:
+        db["repos"].update(repo_id, updates)
 
 
 @cli.command()

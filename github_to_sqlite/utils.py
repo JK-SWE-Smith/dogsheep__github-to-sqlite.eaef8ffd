@@ -632,25 +632,6 @@ def save_commits(db, commits, repo_id=None):
             pk="id",
         )
 
-    if not db["commits"].exists():
-        # We explicitly create the table because otherwise we may create it
-        # with incorrect column types, since author/committer can be null
-        db["commits"].create(
-            {
-                "sha": str,
-                "message": str,
-                "author_date": str,
-                "committer_date": str,
-                "raw_author": str,
-                "raw_committer": str,
-                "repo": int,
-                "author": int,
-                "committer": int,
-            },
-            pk="sha",
-            foreign_keys=foreign_keys,
-        )
-
     for commit in commits:
         commit_to_insert = {
             "sha": commit["sha"],

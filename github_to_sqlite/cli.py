@@ -305,10 +305,8 @@ def repos(db_path, usernames, auth, repo, load, readme, readme_html):
 
 def _repo_readme(db, token, repo_id, full_name, readme, readme_html):
     if readme:
-        readme = utils.fetch_readme(token, full_name)
         db["repos"].update(repo_id, {"readme": readme}, alter=True)
     if readme_html:
-        readme_html = utils.fetch_readme(token, full_name, html=True)
         db["repos"].update(repo_id, {"readme_html": readme_html}, alter=True)
 
 
